@@ -1,22 +1,21 @@
 Name:             kafka
 Summary:          Apache Kafka is an open-source stream-processing software platform
-Version:          3.9.2
+Version:          4.4.0
 Release:          1%{?dist}
 License:          Apache (v2)
 Group:            Applications
 URL:              https://kafka.apache.org
 BuildRequires:    git
-BuildRequires:    java-21-openjdk-devel
+BuildRequires:    java-25-openjdk-devel
 BuildRequires:    systemd-rpm-macros
-Requires:         java-21-openjdk-headless
+Requires:         java-25-openjdk-headless
 Requires(post):   systemd
 Requires(postun): systemd
 Requires(preun):  systemd
 Source0:          http://archive.apache.org/dist/%{name}/%{version}/%{name}-%{version}-src.tgz
 Source1:          kafka.service
-Source2:          zookeeper.service
-Source3:          kafka.sysusers
 Patch0:           0001-move_config_to_etc.patch
+Source2:          kafka.sysusers
 Provides:         kafka
 BuildRoot:        %{_tmppath}/%{name}-%{version}-root
 
@@ -35,7 +34,7 @@ Kafka® is used for building real-time data pipelines and streaming apps. It is 
 
 
 %pre
-%sysusers_create_compat %{SOURCE3}
+%sysusers_create_compat %{SOURCE2}
 
 
 %prep
@@ -54,18 +53,15 @@ mkdir -p %{buildroot}%{kafka_home}
 mkdir -p %{buildroot}%{kafka_home}/libs
 mkdir -p %{buildroot}%{_localstatedir}/log/kafka
 mkdir -p %{buildroot}%{_sharedstatedir}/kafka
-mkdir -p %{buildroot}%{_localstatedir}/log/zookeeper
-mkdir -p %{buildroot}%{_sharedstatedir}/zookeeper
 
 rm -rf bin/windows
 cp LICENSE %{buildroot}%{kafka_home}
 cp NOTICE %{buildroot}%{kafka_home}
 cp -r bin %{buildroot}%{kafka_home}
 cp -r config %{buildroot}%{etc_kafka}/config-sample
-cp config/log4j.properties %{buildroot}%{etc_kafka}/config
+cp config/log4j2.yaml %{buildroot}%{etc_kafka}/config
 cp config/server.properties %{buildroot}%{etc_kafka}/config
-cp config/tools-log4j.properties %{buildroot}%{etc_kafka}/config
-cp config/zookeeper.properties %{buildroot}%{etc_kafka}/config
+cp config/tools-log4j2.yaml %{buildroot}%{etc_kafka}/config
 cp -n */build/libs/* %{buildroot}%{kafka_home}/libs
 cp -n */build/dependant-libs*/* %{buildroot}%{kafka_home}/libs
 cp -n */*/build/libs/* %{buildroot}%{kafka_home}/libs
@@ -74,38 +70,32 @@ cp -n */*/build/dependant-libs*/* %{buildroot}%{kafka_home}/libs
 
 # Install systemd units
 install -m755 -d %{buildroot}%{_unitdir}
-install -pm644 %SOURCE1 %SOURCE2 %{buildroot}%{_unitdir}/
+install -pm644 %SOURCE1 %{buildroot}%{_unitdir}/
 
 # Install the sysuser config file
-install -p -D -m 0644 %{SOURCE3} %{buildroot}%{_sysusersdir}/kafka.conf
+install -p -D -m 0644 %{SOURCE2} %{buildroot}%{_sysusersdir}/kafka.conf
 
 
 %files
 %defattr(-,root,root)
 %{_unitdir}/kafka.service
-%{_unitdir}/zookeeper.service
 %{kafka_home}
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{etc_kafka}
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_sharedstatedir}/kafka
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_localstatedir}/log/kafka
-%config %attr(-, %{kafka_user}, %{kafka_group}) %{_sharedstatedir}/zookeeper
-%config %attr(-, %{kafka_user}, %{kafka_group}) %{_localstatedir}/log/zookeeper
 %{_sysusersdir}/kafka.conf
 
 
 %post
 %systemd_post kafka.service
-%systemd_post zookeeper.service
 
 
 %preun
 %systemd_preun kafka.service
-%systemd_preun zookeeper.service
 
 
 %postun
 %systemd_postun_with_restart kafka.service
-%systemd_postun_with_restart zookeeper.service
 
 
 %clean
@@ -113,6 +103,9 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Thu Nov 12 2026 "Brandon Dunne" <brandondunne@hotmail.com> - 4.4.0-1
+- Update to v4.4.0
+
 * Tue Aug 04 2026 "Brandon Dunne" <brandondunne@hotmail.com> - 3.9.2-1
 - Update to v3.9.2
 
