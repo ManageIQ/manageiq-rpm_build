@@ -1,6 +1,5 @@
 [Unit]
 Description=kafka service
-After=zookeeper.service
 
 [Service]
 Environment="KAFKA_OPTS=-Djava.security.auth.login.config=/etc/kafka/config/kafka_server_jaas.conf"
