@@ -80,7 +80,7 @@ install -p -D -m 0644 %{SOURCE2} %{buildroot}%{_sysusersdir}/kafka.conf
 %defattr(-,root,root)
 %{_unitdir}/kafka.service
 %{kafka_home}
-%config %attr(-, %{kafka_user}, %{kafka_group}) %{etc_kafka}
+%config(noreplace) %attr(-, %{kafka_user}, %{kafka_group}) %{etc_kafka}
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_sharedstatedir}/kafka
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_localstatedir}/log/kafka
 %{_sysusersdir}/kafka.conf
