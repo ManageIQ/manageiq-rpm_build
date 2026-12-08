@@ -141,6 +141,19 @@ check_prerequisites() {
         exit 1
     fi
 
+    # Verify this host is the Kafka broker (kafka.service installed and broker configured for ZooKeeper)
+    if command -v systemctl >/dev/null 2>&1; then
+        if ! systemctl list-unit-files kafka.service 2>/dev/null | grep -q '^kafka\.service'; then
+            log_error "kafka.service is not installed on this host. This script must run on the Kafka broker."
+            exit 1
+        fi
+    fi
+
+    if ! grep -qE "^(broker\.id|node\.id|zookeeper\.connect)=" "${SERVER_PROPS}" 2>/dev/null; then
+        log_error "${SERVER_PROPS} has no broker.id, node.id or zookeeper.connect. This does not look like a Kafka broker."
+        exit 1
+    fi
+
     # Verify evmserverd.service is stopped
     if command -v systemctl >/dev/null 2>&1; then
         if systemctl is-active --quiet evmserverd.service 2>/dev/null || systemctl is-active --quiet manageiq.service 2>/dev/null; then
