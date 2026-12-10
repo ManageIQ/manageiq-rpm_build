@@ -1,7 +1,7 @@
 Name:             kafka
 Summary:          Apache Kafka is an open-source stream-processing software platform
 Version:          3.9.2
-Release:          2%{?dist}
+Release:          3%{?dist}
 License:          Apache (v2)
 Group:            Applications
 URL:              https://kafka.apache.org
@@ -32,6 +32,16 @@ BuildRoot:        %{_tmppath}/%{name}-%{version}-root
 
 %description
 Kafka® is used for building real-time data pipelines and streaming apps. It is horizontally scalable, fault-tolerant, wicked fast, and runs in production in thousands of companies.
+
+
+%package connect
+Summary:          Kafka Connect framework and runtime
+Requires:         %{name} = %{version}-%{release}
+
+
+%description connect
+Kafka Connect is a framework for scalable and reliable streaming data integration
+between Apache Kafka and external systems.
 
 
 %pre
@@ -71,12 +81,6 @@ cp -n */build/dependant-libs*/* %{buildroot}%{kafka_home}/libs
 cp -n */*/build/libs/* %{buildroot}%{kafka_home}/libs
 cp -n */*/build/dependant-libs*/* %{buildroot}%{kafka_home}/libs
 
-# Remove Kafka Connect and Jetty dependencies
-rm -rf %{buildroot}%{kafka_home}/bin/connect-*.sh
-rm -rf %{buildroot}%{kafka_home}/libs/connect-*.jar
-rm -rf %{buildroot}%{kafka_home}/libs/jetty-*.jar
-
-
 # Install systemd units
 install -m755 -d %{buildroot}%{_unitdir}
 install -pm644 %SOURCE1 %SOURCE2 %{buildroot}%{_unitdir}/
@@ -90,12 +94,22 @@ install -p -D -m 0644 %{SOURCE3} %{buildroot}%{_sysusersdir}/kafka.conf
 %{_unitdir}/kafka.service
 %{_unitdir}/zookeeper.service
 %{kafka_home}
+%exclude %{kafka_home}/bin/connect-*.sh
+%exclude %{kafka_home}/libs/connect-*.jar
+%exclude %{kafka_home}/libs/jetty-*.jar
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{etc_kafka}
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_sharedstatedir}/kafka
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_localstatedir}/log/kafka
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_sharedstatedir}/zookeeper
 %config %attr(-, %{kafka_user}, %{kafka_group}) %{_localstatedir}/log/zookeeper
 %{_sysusersdir}/kafka.conf
+
+
+%files connect
+%defattr(-,root,root)
+%{kafka_home}/bin/connect-*.sh
+%{kafka_home}/libs/connect-*.jar
+%{kafka_home}/libs/jetty-*.jar
 
 
 %post
@@ -118,6 +132,9 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Thu Dec 10 2026 "Adam Grare" <adam@grare.com> - 3.9.2-3
+- Split Kafka Connect into a subpackage
+
 * Wed Dec 09 2026 "Adam Grare" <adam@grare.com> - 3.9.2-2
 - Remove Kafka Connect and Jetty dependencies
 
