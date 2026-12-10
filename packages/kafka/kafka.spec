@@ -1,7 +1,7 @@
 Name:             kafka
 Summary:          Apache Kafka is an open-source stream-processing software platform
 Version:          3.9.2
-Release:          1%{?dist}
+Release:          2%{?dist}
 License:          Apache (v2)
 Group:            Applications
 URL:              https://kafka.apache.org
@@ -71,6 +71,11 @@ cp -n */build/dependant-libs*/* %{buildroot}%{kafka_home}/libs
 cp -n */*/build/libs/* %{buildroot}%{kafka_home}/libs
 cp -n */*/build/dependant-libs*/* %{buildroot}%{kafka_home}/libs
 
+# Remove Kafka Connect and Jetty dependencies
+rm -rf %{buildroot}%{kafka_home}/bin/connect-*.sh
+rm -rf %{buildroot}%{kafka_home}/libs/connect-*.jar
+rm -rf %{buildroot}%{kafka_home}/libs/jetty-*.jar
+
 
 # Install systemd units
 install -m755 -d %{buildroot}%{_unitdir}
@@ -113,6 +118,9 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Wed Dec 09 2026 "Adam Grare" <adam@grare.com> - 3.9.2-2
+- Remove Kafka Connect and Jetty dependencies
+
 * Tue Aug 04 2026 "Brandon Dunne" <brandondunne@hotmail.com> - 3.9.2-1
 - Update to v3.9.2
 
