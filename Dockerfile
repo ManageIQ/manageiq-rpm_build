@@ -13,7 +13,7 @@ RUN --mount=type=bind,from=quay.io/manageiq/build_tools:v1,source=/tools,target=
     dnf -y install https://rpm.manageiq.org/release/21-uhlmann/el10/noarch/manageiq-release-21.0-1.el10.noarch.rpm && \
     dnf -y --disablerepo=ubi-10-baseos-rpms swap openssl-fips-provider openssl-libs && \
     dnf -y update && \
-    dnf -y group install "development tools" && \
+    dnf -y group install "development tools" --nobest && \
     dnf config-manager --setopt=tsflags=nodocs --save && \
     dnf config-manager --setopt=epel.exclude=*qpid-proton* --save && \
     dnf -y install \
@@ -36,7 +36,6 @@ RUN --mount=type=bind,from=quay.io/manageiq/build_tools:v1,source=/tools,target=
       postgresql-contrib \
       postgresql-server \
       qpid-proton-c-devel \
-      rpm-build \
       ruby-devel \
       wget \
       which \
