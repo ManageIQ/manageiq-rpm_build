@@ -22,7 +22,8 @@ jobs:
     - name: Build and push RPMs
       run: bin/build_dependencies
       env:
-        RPM_BUILD_S3_API_KEY: "${{ secrets.RPM_BUILD_S3_API_KEY }}"
+        RPM_BUILD_S3_ACCESS_KEY: "${{ secrets.RPM_BUILD_S3_ACCESS_KEY }}"
+        RPM_BUILD_S3_SECRET_KEY: "${{ secrets.RPM_BUILD_S3_SECRET_KEY }}"
   update_rpm_repo:
     needs: build_dependencies
     if: github.repository_owner == 'ManageIQ'
